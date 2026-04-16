@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Power Apps Academy 🚀</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a14;
+    --panel: #12121f;
+    --card: #1a1a2e;
+    --accent: #7c3aed;
+    --accent2: #06b6d4;
+    --accent3: #f59e0b;
+    --green: #10b981;
+    --red: #ef4444;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --border: #2d2d4e;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Syne', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ---- STARS BG ---- */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background: radial-gradient(ellipse at 20% 20%, rgba(124,58,237,0.12) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 80%, rgba(6,182,212,0.08) 0%, transparent 60%);
+    pointer-events: none; z-index: 0;
+  }
+
+  /* ---- SCREENS ---- */
+  .screen { display: none; position: relative; z-index: 1; }
+  .screen.active { display: block; }
+
+  /* ---- HERO ---- */
+  #screen-intro {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center; padding: 2rem;
+  }
+  .hero-badge {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: .7rem; letter-spacing: .2em;
+    background: rgba(124,58,237,.2);
+    border: 1px solid rgba(124,58,237,.4);
+    color: #a78bfa; padding: .35rem .9rem;
+    border-radius: 99px; margin-bottom: 1.5rem;
+    display: inline-block;
+  }
+  .hero-title {
+    font-size: clamp(2.8rem, 8vw, 5.5rem);
+    font-weight: 800; line-height: 1;
+    margin-bottom: .5rem;
+  }
+  .hero-title span { color: var(--accent2); }
+  .hero-sub {
+    font-size: clamp(1rem, 3vw, 1.4rem);
+    color: var(--muted); margin-bottom: 2.5rem; max-width: 520px;
+  }
+  .xp-bar-wrap { width: 100%; max-width: 480px; margin-bottom: 2.5rem; }
+  .xp-label { font-family: 'IBM Plex Mono', monospace; font-size: .75rem; color: var(--muted); margin-bottom: .5rem; text-align: left; }
+  .xp-track { height: 8px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .xp-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 99px; transition: width .6s ease; }
+
+  /* ---- BUTTONS ---- */
+  .btn {
+    font-family: 'Syne', sans-serif; font-weight: 700;
+    padding: .85rem 2.2rem; border-radius: 12px;
+    border: none; cursor: pointer; font-size: 1rem;
+    transition: transform .15s, box-shadow .15s;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn:active { transform: translateY(0); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #9333ea);
+    color: #fff; box-shadow: 0 4px 20px rgba(124,58,237,.4);
+  }
+  .btn-primary:hover { box-shadow: 0 6px 30px rgba(124,58,237,.6); }
+  .btn-outline {
+    background: transparent; color: var(--accent2);
+    border: 2px solid var(--accent2);
+  }
+  .btn-sm { padding: .55rem 1.2rem; font-size: .85rem; border-radius: 8px; }
+
+  /* ---- MAP ---- */
+  #screen-map { padding: 2rem; max-width: 860px; margin: 0 auto; }
+  .map-header { text-align: center; margin-bottom: 2.5rem; padding-top: 1rem; }
+  .map-header h2 { font-size: 2rem; font-weight: 800; }
+  .map-header p { color: var(--muted); margin-top: .5rem; font-size: .95rem; }
+
+  .level-grid { display: flex; flex-direction: column; gap: 1rem; }
+  .level-card {
+    background: var(--card); border: 2px solid var(--border);
+    border-radius: 16px; padding: 1.4rem 1.6rem;
+    display: flex; align-items: center; gap: 1.2rem;
+    cursor: pointer; transition: border-color .2s, transform .2s, box-shadow .2s;
+    position: relative; overflow: hidden;
+  }
+  .level-card::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, transparent 60%, rgba(124,58,237,.06));
+    pointer-events: none;
+  }
+  .level-card:hover { border-color: var(--accent); transform: translateX(6px); box-shadow: -4px 0 0 var(--accent); }
+  .level-card.locked { opacity: .45; cursor: not-allowed; }
+  .level-card.locked:hover { transform: none; box-shadow: none; border-color: var(--border); }
+  .level-card.completed { border-color: var(--green); }
+  .level-card.completed:hover { box-shadow: -4px 0 0 var(--green); }
+
+  .level-icon { font-size: 2.2rem; min-width: 48px; text-align: center; }
+  .level-info { flex: 1; }
+  .level-info h3 { font-size: 1.05rem; font-weight: 700; }
+  .level-info p { font-size: .82rem; color: var(--muted); margin-top: .2rem; }
+  .level-badge {
+    font-family: 'IBM Plex Mono', monospace; font-size: .65rem;
+    padding: .2rem .6rem; border-radius: 6px;
+  }
+  .badge-done { background: rgba(16,185,129,.15); color: var(--green); border: 1px solid rgba(16,185,129,.3); }
+  .badge-lock { background: rgba(100,116,139,.1); color: var(--muted); border: 1px solid var(--border); }
+  .badge-open { background: rgba(124,58,237,.15); color: #a78bfa; border: 1px solid rgba(124,58,237,.3); }
+
+  /* ---- LESSON ---- */
+  #screen-lesson { padding: 1.5rem; max-width: 780px; margin: 0 auto; }
+  .lesson-topbar { display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem; }
+  .lesson-topbar button { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 1.3rem; transition: color .2s; }
+  .lesson-topbar button:hover { color: var(--text); }
+  .lesson-progress-wrap { flex: 1; }
+  .lesson-progress-track { height: 6px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .lesson-progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 99px; transition: width .4s ease; }
+  .lesson-step-label { font-family: 'IBM Plex Mono', monospace; font-size: .7rem; color: var(--muted); margin-top: .3rem; }
+
+  .lesson-content { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 2rem; }
+  .lesson-type-badge {
+    font-family: 'IBM Plex Mono', monospace; font-size: .65rem; letter-spacing: .1em;
+    padding: .25rem .7rem; border-radius: 6px; display: inline-block; margin-bottom: 1rem;
+  }
+  .type-theory { background: rgba(6,182,212,.15); color: var(--accent2); border: 1px solid rgba(6,182,212,.3); }
+  .type-quiz { background: rgba(245,158,11,.15); color: var(--accent3); border: 1px solid rgba(245,158,11,.3); }
+  .type-challenge { background: rgba(124,58,237,.15); color: #a78bfa; border: 1px solid rgba(124,58,237,.3); }
+
+  .lesson-title { font-size: 1.5rem; font-weight: 800; margin-bottom: .8rem; }
+  .lesson-body { color: var(--text); line-height: 1.7; font-size: .97rem; }
+  .lesson-body p { margin-bottom: 1rem; }
+  .lesson-body strong { color: var(--accent2); }
+  .lesson-body ul { padding-left: 1.4rem; margin-bottom: 1rem; }
+  .lesson-body ul li { margin-bottom: .4rem; }
+
+  .highlight-box {
+    background: rgba(124,58,237,.1); border-left: 3px solid var(--accent);
+    border-radius: 0 10px 10px 0; padding: .9rem 1.2rem;
+    margin: 1rem 0; font-size: .92rem;
+  }
+  .highlight-box.tip { border-color: var(--accent3); background: rgba(245,158,11,.08); }
+  .highlight-box.success { border-color: var(--green); background: rgba(16,185,129,.08); }
+
+  /* CODE BLOCK */
+  .code-block {
+    font-family: 'IBM Plex Mono', monospace; font-size: .82rem;
+    background: #0d0d1a; border: 1px solid var(--border);
+    border-radius: 10px; padding: 1rem 1.2rem;
+    margin: .8rem 0; overflow-x: auto; line-height: 1.6;
+    color: #a5f3fc;
+  }
+  .code-block .kw { color: #c084fc; }
+  .code-block .fn { color: #86efac; }
+  .code-block .str { color: #fde68a; }
+  .code-block .cm { color: #475569; }
+
+  /* QUIZ */
+  .quiz-options { display: flex; flex-direction: column; gap: .75rem; margin-top: 1.2rem; }
+  .quiz-option {
+    background: var(--panel); border: 2px solid var(--border);
+    border-radius: 12px; padding: 1rem 1.2rem;
+    cursor: pointer; transition: border-color .2s, background .2s;
+    font-size: .95rem; text-align: left;
+  }
+  .quiz-option:hover { border-color: var(--accent); background: rgba(124,58,237,.08); }
+  .quiz-option.correct { border-color: var(--green); background: rgba(16,185,129,.1); color: var(--green); }
+  .quiz-option.wrong { border-color: var(--red); background: rgba(239,68,68,.08); color: var(--red); }
+  .quiz-option:disabled { cursor: not-allowed; }
+
+  .feedback-box {
+    margin-top: 1rem; padding: 1rem 1.2rem;
+    border-radius: 12px; font-size: .9rem; display: none;
+  }
+  .feedback-box.show { display: block; }
+  .feedback-box.correct { background: rgba(16,185,129,.12); border: 1px solid rgba(16,185,129,.3); color: #6ee7b7; }
+  .feedback-box.wrong { background: rgba(239,68,68,.1); border: 1px solid rgba(239,68,68,.3); color: #fca5a5; }
+
+  /* NAV */
+  .lesson-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem; }
+  .xp-earned { font-family: 'IBM Plex Mono', monospace; font-size: .85rem; color: var(--accent3); }
+
+  /* CELEBRATION */
+  #screen-complete {
+    min-height: 100vh; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center; padding: 2rem;
+  }
+  .trophy { font-size: 5rem; margin-bottom: 1rem; animation: bounce 1s infinite alternate; }
+  @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-12px); } }
+  .complete-title { font-size: clamp(2rem,6vw,3.5rem); font-weight: 800; }
+  .complete-title span { color: var(--accent3); }
+  .stats-row { display: flex; gap: 1.5rem; margin: 2rem 0; flex-wrap: wrap; justify-content: center; }
+  .stat-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 1.2rem 1.8rem; min-width: 130px; }
+  .stat-box .stat-num { font-size: 2rem; font-weight: 800; color: var(--accent2); }
+  .stat-box .stat-label { font-size: .75rem; color: var(--muted); font-family: 'IBM Plex Mono', monospace; }
+
+  /* CONFETTI */
+  .confetti-piece {
+    position: fixed; top: -10px; border-radius: 2px;
+    animation: fall linear forwards;
+    pointer-events: none; z-index: 999;
+  }
+  @keyframes fall {
+    to { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* RESPONSIVE */
+  @media(max-width:520px) {
+    .level-card { padding: 1rem; }
+    .lesson-content { padding: 1.3rem; }
+  }
+
+  /* SCROLL */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- ===================== INTRO ===================== -->
+<div id="screen-intro" class="screen active">
+  <div class="hero-badge">🎮 MODO APRENDIZAJE ACTIVADO</div>
+  <h1 class="hero-title">Power Apps<br><span>Academy</span></h1>
+  <p class="hero-sub">Tu taller interactivo para dominar Power Apps — tableros, formularios y todo lo que vimos juntos.</p>
+  <div class="xp-bar-wrap">
+    <div class="xp-label">PROGRESO TOTAL — 0 / 100 XP</div>
+    <div class="xp-track"><div class="xp-fill" id="global-xp" style="width:0%"></div></div>
+  </div>
+  <button class="btn btn-primary" onclick="showMap()">⚡ Empezar aventura</button>
+</div>
+
+<!-- ===================== MAP ===================== -->
+<div id="screen-map" class="screen">
+  <div class="map-header">
+    <h2>🗺️ Mapa de niveles</h2>
+    <p>Completá cada nivel en orden para desbloquear el siguiente.</p>
+  </div>
+  <div class="level-grid" id="level-grid"></div>
+  <div style="text-align:center; margin-top:2rem;">
+    <span class="xp-earned" id="map-xp-label">XP total: 0</span>
+  </div>
+</div>
+
+<!-- ===================== LESSON ===================== -->
+<div id="screen-lesson" class="screen">
+  <div class="lesson-topbar">
+    <button onclick="showMap()" title="Volver al mapa">← Mapa</button>
+    <div class="lesson-progress-wrap">
+      <div class="lesson-progress-track">
+        <div class="lesson-progress-fill" id="lesson-progress-fill"></div>
+      </div>
+      <div class="lesson-step-label" id="lesson-step-label"></div>
+    </div>
+  </div>
+  <div class="lesson-content" id="lesson-content"></div>
+  <div class="lesson-nav">
+    <span class="xp-earned" id="lesson-xp-display">XP: 0</span>
+    <button class="btn btn-primary btn-sm" id="btn-next" onclick="nextStep()" style="display:none">Continuar →</button>
+  </div>
+</div>
+
+<!-- ===================== COMPLETE ===================== -->
+<div id="screen-complete" class="screen">
+  <div class="trophy">🏆</div>
+  <h2 class="complete-title">¡Nivel <span id="complete-level-name"></span> completado!</h2>
+  <p style="color:var(--muted); margin-top:.5rem;">Sumaste puntos de experiencia</p>
+  <div class="stats-row">
+    <div class="stat-box">
+      <div class="stat-num" id="stat-xp">0</div>
+      <div class="stat-label">XP GANADOS</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" id="stat-total">0</div>
+      <div class="stat-label">XP TOTAL</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" id="stat-correct">0</div>
+      <div class="stat-label">RESPUESTAS OK</div>
+    </div>
+  </div>
+  <button class="btn btn-primary" onclick="showMap()">Ver mapa →</button>
+</div>
+
+<script>
+// ======================== DATA ========================
+const LEVELS = [
+  {
+    id: 0, emoji: "🧠", title: "¿Qué es Power Apps?",
+    desc: "Conceptos básicos: qué es, para qué sirve y cómo encaja en Microsoft 365.",
+    xp: 15,
+    steps: [
+      {
+        type: "theory", title: "Power Apps en una línea",
+        content: `
+          <p><strong>Power Apps</strong> es una herramienta de Microsoft que te permite crear aplicaciones sin necesidad de saber programar en profundidad. Forma parte del ecosistema de <strong>Microsoft 365 / Power Platform</strong>.</p>
+          <div class="highlight-box">
+            🎯 La idea central: en vez de pedir a IT que desarrolle una app, vos mismo podés construirla visualmente, conectarla a tus datos y compartirla con tu equipo.
+          </div>
+          <p>Hay dos tipos principales de apps:</p>
+          <ul>
+            <li><strong>Canvas App</strong> → diseño libre, vos controlás cada elemento de la pantalla (como un lienzo en blanco).</li>
+            <li><strong>Model-driven App</strong> → basada en datos de Dataverse, el diseño se genera automáticamente según el modelo de datos.</li>
+          </ul>
+          <p>En nuestro taller trabajamos principalmente con <strong>Canvas Apps</strong>.</p>
+        `
+      },
+      {
+        type: "quiz", title: "Quiz rápido #1",
+        question: "¿Cuál de estas afirmaciones describe mejor a Power Apps?",
+        options: [
+          { text: "Un lenguaje de programación avanzado para desarrolladores", correct: false },
+          { text: "Una herramienta de Microsoft para crear apps sin código profundo", correct: true },
+          { text: "Un reemplazo de Excel para hacer tablas", correct: false },
+          { text: "Un sistema operativo para dispositivos móviles", correct: false }
+        ],
+        explanation: "¡Exacto! Power Apps es una plataforma low-code/no-code de Microsoft para crear aplicaciones conectadas a tus datos."
+      },
+      {
+        type: "theory", title: "Power Platform: la familia",
+        content: `
+          <p>Power Apps no está solo. Forma parte de la <strong>Power Platform</strong>, que incluye:</p>
+          <ul>
+            <li>⚡ <strong>Power Apps</strong> → crear aplicaciones</li>
+            <li>🔄 <strong>Power Automate</strong> → automatizar flujos de trabajo</li>
+            <li>📊 <strong>Power BI</strong> → análisis y visualización de datos</li>
+            <li>🤖 <strong>Copilot Studio</strong> → crear chatbots</li>
+          </ul>
+          <div class="highlight-box tip">
+            💡 TIP: Cuando conectás Power Apps con Power Automate, podés hacer que tu app envíe emails, cree tareas en Teams o actualice SharePoint automáticamente al guardar un formulario.
+          </div>
+          <p>Todos estos servicios se conectan a <strong>Microsoft Dataverse</strong> o fuentes de datos externas (SharePoint, Excel, SQL, etc.).</p>
+        `
+      },
+      {
+        type: "quiz", title: "Quiz rápido #2",
+        question: "¿Qué herramienta de la Power Platform usarías para automatizar el envío de un email cuando alguien completa un formulario?",
+        options: [
+          { text: "Power BI", correct: false },
+          { text: "Power Automate", correct: true },
+          { text: "Power Apps directamente", correct: false },
+          { text: "Copilot Studio", correct: false }
+        ],
+        explanation: "Power Automate es la herramienta de automatización de flujos. Power Apps se encarga de la interfaz, y Power Automate de las acciones automáticas."
+      }
+    ]
+  },
+  {
+    id: 1, emoji: "🏗️", title: "Crear una Canvas App",
+    desc: "Cómo empezar desde cero: pantallas, controles y estructura básica.",
+    xp: 20,
+    steps: [
+      {
+        type: "theory", title: "Primeros pasos en el studio",
+        content: `
+          <p>Para crear una Canvas App entrás a <strong>make.powerapps.com</strong>, hacés clic en <em>+ Crear</em> y elegís el tipo de app. El entorno tiene tres partes principales:</p>
+          <ul>
+            <li>📐 <strong>Canvas central</strong> → acá diseñás visualmente cada pantalla</li>
+            <li>🌳 <strong>Tree View (panel izquierdo)</strong> → muestra la estructura: pantallas y controles anidados</li>
+            <li>⚙️ <strong>Panel de propiedades (derecho)</strong> → configurás colores, tamaños, fórmulas</li>
+          </ul>
+          <div class="highlight-box">
+            📌 Cada pantalla es independiente. Podés tener una pantalla de inicio, una de formulario, una de lista, etc.
+          </div>
+        `
+      },
+      {
+        type: "theory", title: "Controles fundamentales",
+        content: `
+          <p>Los <strong>controles</strong> son los elementos que agregás a la pantalla. Los más usados:</p>
+          <ul>
+            <li>📝 <strong>Text input</strong> → para que el usuario escriba texto</li>
+            <li>🔘 <strong>Button</strong> → para ejecutar acciones al hacer clic</li>
+            <li>📋 <strong>Gallery</strong> → muestra una lista de registros (como una tabla visual)</li>
+            <li>📄 <strong>Form</strong> → formulario para ver/editar/crear registros</li>
+            <li>🏷️ <strong>Label</strong> → texto estático o dinámico</li>
+            <li>🖼️ <strong>Image</strong> → mostrar imágenes</li>
+            <li>☑️ <strong>Checkbox / Toggle / Dropdown</strong> → controles de selección</li>
+          </ul>
+          <div class="highlight-box tip">
+            💡 Para agregar un control: menú de arriba → <strong>Insert</strong>, o clic derecho en el canvas → Insert.
+          </div>
+        `
+      },
+      {
+        type: "quiz", title: "¿Cuál control uso?",
+        question: "Querés mostrar una lista de todos los empleados con su nombre y área. ¿Qué control usarías?",
+        options: [
+          { text: "Text Input", correct: false },
+          { text: "Label", correct: false },
+          { text: "Gallery", correct: true },
+          { text: "Button", correct: false }
+        ],
+        explanation: "¡Correcto! Gallery es el control ideal para mostrar colecciones de registros. Cada item de la gallery puede tener labels, imágenes, etc."
+      },
+      {
+        type: "theory", title: "Navegación entre pantallas",
+        content: `
+          <p>Para ir de una pantalla a otra usás la función <strong>Navigate()</strong> en la propiedad <em>OnSelect</em> de un botón:</p>
+          <div class="code-block">
+            <span class="cm">// En el OnSelect de un botón:</span><br>
+            <span class="fn">Navigate</span>(<span class="str">PantallaFormulario</span>, <span class="kw">ScreenTransition</span>.Fade)
+          </div>
+          <p>Los tipos de transición más usados: <strong>None</strong>, <strong>Fade</strong>, <strong>Cover</strong>, <strong>UnCover</strong>.</p>
+          <div class="highlight-box">
+            📌 Para volver atrás podés usar <code>Back()</code> o navegar a la pantalla anterior explícitamente.
+          </div>
+          <div class="code-block">
+            <span class="cm">// Para volver:</span><br>
+            <span class="fn">Back</span>()
+          </div>
+        `
+      },
+      {
+        type: "quiz", title: "Navegación",
+        question: "¿En qué propiedad de un botón escribís la fórmula Navigate()?",
+        options: [
+          { text: "Text", correct: false },
+          { text: "OnSelect", correct: true },
+          { text: "Fill", correct: false },
+          { text: "Visible", correct: false }
+        ],
+        explanation: "OnSelect es la propiedad que se ejecuta cuando el usuario hace clic o toca el control. Ahí van las acciones como Navigate(), SubmitForm(), etc."
+      }
+    ]
+  },
+  {
+    id: 2, emoji: "📊", title: "El Tablero (Dashboard)",
+    desc: "Cómo armamos el tablero de visualización: galleries, filtros y datos.",
+    xp: 25,
+    steps: [
+      {
+        type: "theory", title: "¿Qué es un tablero en Power Apps?",
+        content: `
+          <p>Un <strong>tablero</strong> es una pantalla que muestra un resumen visual de los datos. En nuestro caso, lo usamos para ver registros de una fuente de datos (como SharePoint o Dataverse).</p>
+          <p>Los elementos principales que armamos fueron:</p>
+          <ul>
+            <li>🔍 <strong>Barra de búsqueda</strong> (Text Input) para filtrar registros</li>
+            <li>📋 <strong>Gallery</strong> conectada a la fuente de datos para mostrar los registros</li>
+            <li>➕ <strong>Botón "Nuevo"</strong> para ir al formulario de alta</li>
+            <li>🏷️ <strong>Labels</strong> con contadores de registros</li>
+          </ul>
+          <div class="highlight-box success">
+            ✅ La clave del tablero es la Gallery con su propiedad <strong>Items</strong> correctamente configurada.
+          </div>
+        `
+      },
+      {
+        type: "theory", title: "La Gallery: propiedad Items y filtros",
+        content: `
+          <p>La propiedad <strong>Items</strong> de la Gallery define qué datos muestra. Lo básico:</p>
+          <div class="code-block">
+            <span class="cm">// Mostrar todos los registros:</span><br>
+            NombreDeLaFuente
+          </div>
+          <div class="code-block">
+            <span class="cm">// Con filtro de búsqueda:</span><br>
+            <span class="fn">Filter</span>(NombreDeLaFuente,<br>
+            &nbsp;&nbsp;<span class="fn">StartsWith</span>(NombreColumna, TextInput1.Text)<br>
+            )
+          </div>
+          <div class="code-block">
+            <span class="cm">// Búsqueda más flexible (contiene el texto):</span><br>
+            <span class="fn">Filter</span>(NombreDeLaFuente,<br>
+            &nbsp;&nbsp;<span class="fn">Search</span>(NombreDeLaFuente, TextInput1.Text, <span class="str">"NombreColumna"</span>)<br>
+            )
+          </div>
+          <div class="highlight-box tip">
+            💡 TIP: Si el Text Input está vacío (el usuario no escribió nada), <strong>Filter</strong> devuelve todos los registros igualmente porque filtra por texto vacío = match de todo.
+          </div>
+        `
+      },
+      {
+        type: "quiz", title: "Filtros en la Gallery",
+        question: "¿Qué propiedad de la Gallery configurás para definir qué datos muestra y cómo se filtran?",
+        options: [
+          { text: "OnSelect", correct: false },
+          { text: "Default", correct: false },
+          { text: "Items", correct: true },
+          { text: "Template", correct: false }
+        ],
+        explanation: "¡Correcto! La propiedad Items es el corazón de la Gallery. Ahí podés poner el nombre de la fuente de datos directamente, o usar Filter/Search para agregar lógica."
+      },
+      {
+        type: "theory", title: "Conectar la Gallery a campos específicos",
+        content: `
+          <p>Dentro de cada item de la Gallery, los Labels se conectan a las columnas usando <strong>ThisItem</strong>:</p>
+          <div class="code-block">
+            <span class="cm">// En el Text de un Label dentro de la Gallery:</span><br>
+            ThisItem.Nombre<br>
+            ThisItem.Área<br>
+            ThisItem.FechaIngreso
+          </div>
+          <p>Si querés que al hacer clic en un item de la gallery se vaya al detalle/formulario:</p>
+          <div class="code-block">
+            <span class="cm">// OnSelect de la Gallery:</span><br>
+            <span class="fn">Navigate</span>(<span class="str">PantallaDetalle</span>, <span class="kw">ScreenTransition</span>.None)
+          </div>
+          <div class="highlight-box">
+            📌 El registro seleccionado queda en <strong>Gallery1.Selected</strong> — lo usás en el formulario para mostrarlo.
+          </div>
+        `
+      },
+      {
+        type: "quiz", title: "ThisItem",
+        question: "Dentro de una Gallery, querés mostrar el campo 'Apellido' de cada registro. ¿Qué fórmula usás en el Text de un Label?",
+        options: [
+          { text: "Label1.Text", correct: false },
+          { text: "Items.Apellido", correct: false },
+          { text: "ThisItem.Apellido", correct: true },
+          { text: "Selected.Apellido", correct: false }
+        ],
+        explanation: "ThisItem hace referencia al registro actual en esa fila/item de la Gallery. Es como decir 'el item que estoy mostrando en este momento'."
+      }
+    ]
+  },
+  {
+    id: 3, emoji: "📝", title: "Formularios en Power Apps",
+    desc: "Alta, edición y visualización de registros con el control Form.",
+    xp: 25,
+    steps: [
+      {
+        type: "theory", title: "El control Form",
+        content: `
+          <p>El control <strong>Form</strong> (Edit Form / Display Form) es la forma más rápida de crear formularios conectados a datos. Tiene tres modos:</p>
+          <ul>
+            <li>✏️ <strong>Edit</strong> → editar un registro existente</li>
+            <li>➕ <strong>New</strong> → crear un registro nuevo</li>
+            <li>👁️ <strong>View</strong> → solo lectura</li>
+          </ul>
+          <div class="highlight-box">
+            📌 Configurás el modo con la propiedad <strong>DefaultMode</strong> o programáticamente con <code>NewForm()</code> / <code>EditForm()</code> / <code>ViewForm()</code>.
+          </div>
+          <p>El formulario necesita dos cosas para funcionar:</p>
+          <ul>
+            <li><strong>DataSource</strong> → la fuente de datos (ej: NombreLista)</li>
+            <li><strong>Item</strong> → el registro a mostrar/editar (ej: Gallery1.Selected)</li>
+          </ul>
+        `
+      },
+      {
+        type: "theory", title: "Guardar y resetear el formulario",
+        content: `
+          <p>Para guardar un formulario usás <strong>SubmitForm()</strong> en el OnSelect de un botón Guardar:</p>
+          <div class="code-block">
+            <span class="cm">// Botón "Guardar":</span><br>
+            <span class="fn">SubmitForm</span>(FormularioEmpleado)
+          </div>
+          <p>Para resetear (limpiar campos para un nuevo registro):</p>
+          <div class="code-block">
+            <span class="fn">NewForm</span>(FormularioEmpleado);<br>
+            <span class="fn">Navigate</span>(<span class="str">PantallaTablero</span>)
+          </div>
+          <p>Para cancelar y volver sin guardar:</p>
+          <div class="code-block">
+            <span class="fn">ResetForm</span>(FormularioEmpleado);<br>
+            <span class="fn">Back</span>()
+          </div>
+          <div class="highlight-box tip">
+            💡 Usá la propiedad <strong>OnSuccess</strong> del Form para ejecutar acciones después de guardar exitosamente (como navegar de vuelta al tablero o mostrar un mensaje).
+          </div>
+        `
+      },
+      {
+        type: "quiz", title: "Guardar formulario",
+        question: "¿Qué función usás para enviar/guardar los datos de un Form?",
+        options: [
+          { text: "SaveForm()", correct: false },
+          { text: "SubmitForm()", correct: true },
+          { text: "PatchForm()", correct: false },
+          { text: "UpdateForm()", correct: false }
+        ],
+        explanation: "SubmitForm() es la función correcta. Valida los campos requeridos y guarda los datos en la fuente de datos conectada al Form."
+      },
+      {
+        type: "theory", title: "Patch: guardar sin Form",
+        content: `
+          <p>A veces querés guardar datos sin usar el control Form. Para eso existe <strong>Patch()</strong>:</p>
+          <div class="code-block">
+            <span class="cm">// Crear un nuevo registro:</span><br>
+            <span class="fn">Patch</span>(NombreFuente, <span class="kw">Defaults</span>(NombreFuente),<br>
+            &nbsp;&nbsp;{<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;Nombre: TextInputNombre.Text,<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;Área: DropdownÁrea.Selected.Value,<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;Activo: <span class="kw">true</span><br>
+            &nbsp;&nbsp;}<br>
+            )
+          </div>
+          <div class="code-block">
+            <span class="cm">// Modificar un registro existente:</span><br>
+            <span class="fn">Patch</span>(NombreFuente, Gallery1.Selected,<br>
+            &nbsp;&nbsp;{ Estado: <span class="str">"Aprobado"</span> }<br>
+            )
+          </div>
+          <div class="highlight-box">
+            📌 Patch es más flexible que SubmitForm pero requiere escribir cada campo manualmente. SubmitForm es más rápido cuando ya tenés el control Form configurado.
+          </div>
+        `
+      },
+      {
+        type: "quiz", title: "Patch vs SubmitForm",
+        question: "¿Cuándo usarías Patch() en lugar de SubmitForm()?",
+        options: [
+          { text: "Siempre, Patch es mejor en todos los casos", correct: false },
+          { text: "Nunca, SubmitForm siempre es suficiente", correct: false },
+          { text: "Cuando querés guardar datos sin usar el control Form, o actualizar solo campos específicos", correct: true },
+          { text: "Solo para eliminar registros", correct: false }
+        ],
+        explanation: "Patch es ideal cuando querés más control: actualizar un campo puntual, crear registros desde variables, o cuando no tenés (ni querés) un control Form en pantalla."
+      }
+    ]
+  },
+  {
+    id: 4, emoji: "🔗", title: "Conectar fuentes de datos",
+    desc: "SharePoint, Excel, Dataverse: cómo conectar y trabajar con datos reales.",
+    xp: 15,
+    steps: [
+      {
+        type: "theory", title: "Fuentes de datos en Power Apps",
+        content: `
+          <p>Power Apps puede conectarse a <strong>más de 400 conectores</strong>. Los más usados en entornos Microsoft:</p>
+          <ul>
+            <li>📁 <strong>SharePoint</strong> → listas de SharePoint (muy común)</li>
+            <li>📊 <strong>Excel Online</strong> → archivos Excel en OneDrive/SharePoint</li>
+            <li>🗄️ <strong>Dataverse</strong> → base de datos nativa de Power Platform</li>
+            <li>☁️ <strong>SQL Server</strong> → bases de datos SQL</li>
+            <li>📧 <strong>Office 365</strong> → usuarios, calendarios, emails</li>
+          </ul>
+          <p>Para agregar una fuente: panel izquierdo → ícono de <strong>Datos</strong> → <strong>Agregar datos</strong>.</p>
+          <div class="highlight-box tip">
+            💡 En nuestro tablero usamos <strong>SharePoint</strong>. Cada lista de SharePoint funciona como una tabla con columnas y filas.
+          </div>
+        `
+      },
+      {
+        type: "quiz", title: "Conectar datos",
+        question: "¿Dónde agregás una nueva fuente de datos en Power Apps Studio?",
+        options: [
+          { text: "Menú File → Settings", correct: false },
+          { text: "Panel izquierdo → ícono de Datos → Agregar datos", correct: true },
+          { text: "Directamente en la fórmula Items de la Gallery", correct: false },
+          { text: "No se puede, hay que pedirlo a IT", correct: false }
+        ],
+        explanation: "En el panel izquierdo del Studio hay un ícono de cilindro (Datos) donde podés ver y agregar todas tus fuentes de datos."
+      },
+      {
+        type: "theory", title: "Buenas prácticas con datos",
+        content: `
+          <p>Algunas prácticas clave para que tu app funcione bien:</p>
+          <ul>
+            <li>🚀 <strong>Delegación</strong>: algunas funciones como Filter y Search funcionan en el servidor (delegables a SharePoint/Dataverse). Otras procesan todo localmente — ojo con listas grandes.</li>
+            <li>🔄 <strong>Refresh()</strong>: si otro usuario modificó datos, usá <code>Refresh(NombreFuente)</code> para actualizar la vista.</li>
+            <li>📦 <strong>Collections</strong>: podés cargar datos en una colección temporal con <code>ClearCollect()</code> para trabajar offline o mejorar performance.</li>
+          </ul>
+          <div class="code-block">
+            <span class="cm">// Recargar datos de SharePoint:</span><br>
+            <span class="fn">Refresh</span>(ListaEmpleados)<br><br>
+            <span class="cm">// Guardar datos en colección local:</span><br>
+            <span class="fn">ClearCollect</span>(ColEmpleados, ListaEmpleados)
+          </div>
+          <div class="highlight-box">
+            📌 Para SharePoint y Dataverse, la mayoría de las operaciones básicas (Filter por texto, Sort) son delegables. Siempre revisá el punto amarillo de advertencia en las fórmulas.
+          </div>
+        `
+      }
+    ]
+  }
+];
+
+// ======================== STATE ========================
+let totalXP = 0;
+let completedLevels = new Set();
+let currentLevel = null;
+let currentStep = 0;
+let currentLevelXP = 0;
+let correctAnswers = 0;
+let quizAnswered = false;
+
+// ======================== FUNCTIONS ========================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function showMap() {
+  renderMap();
+  showScreen('map');
+}
+
+function renderMap() {
+  const grid = document.getElementById('level-grid');
+  grid.innerHTML = '';
+  LEVELS.forEach((lvl, i) => {
+    const isCompleted = completedLevels.has(lvl.id);
+    const isLocked = i > 0 && !completedLevels.has(LEVELS[i-1].id);
+    const card = document.createElement('div');
+    card.className = 'level-card' + (isCompleted ? ' completed' : '') + (isLocked ? ' locked' : '');
+    let badgeText = isCompleted ? '✓ COMPLETADO' : (isLocked ? '🔒 BLOQUEADO' : '▶ JUGAR');
+    let badgeClass = isCompleted ? 'badge-done' : (isLocked ? 'badge-lock' : 'badge-open');
+    card.innerHTML = `
+      <div class="level-icon">${lvl.emoji}</div>
+      <div class="level-info">
+        <h3>Nivel ${i+1}: ${lvl.title}</h3>
+        <p>${lvl.desc}</p>
+      </div>
+      <span class="level-badge ${badgeClass}">${badgeText}</span>
+    `;
+    if (!isLocked) card.onclick = () => startLevel(lvl.id);
+    grid.appendChild(card);
+  });
+  document.getElementById('map-xp-label').textContent = `⭐ XP total: ${totalXP}`;
+}
+
+function startLevel(id) {
+  currentLevel = LEVELS.find(l => l.id === id);
+  currentStep = 0;
+  currentLevelXP = 0;
+  correctAnswers = 0;
+  showScreen('lesson');
+  renderStep();
+}
+
+function renderStep() {
+  const step = currentLevel.steps[currentStep];
+  const total = currentLevel.steps.length;
+  const pct = Math.round((currentStep / total) * 100);
+
+  document.getElementById('lesson-progress-fill').style.width = pct + '%';
+  document.getElementById('lesson-step-label').textContent = `Paso ${currentStep + 1} de ${total}`;
+  document.getElementById('lesson-xp-display').textContent = `⭐ XP nivel: ${currentLevelXP}`;
+
+  const content = document.getElementById('lesson-content');
+  const nextBtn = document.getElementById('btn-next');
+  nextBtn.style.display = 'none';
+  quizAnswered = false;
+
+  if (step.type === 'theory') {
+    content.innerHTML = `
+      <span class="lesson-type-badge type-theory">📖 TEORÍA</span>
+      <h2 class="lesson-title">${step.title}</h2>
+      <div class="lesson-body">${step.content}</div>
+    `;
+    nextBtn.style.display = 'inline-block';
+    nextBtn.textContent = currentStep < currentLevel.steps.length - 1 ? 'Continuar →' : 'Finalizar nivel 🏆';
+  } else if (step.type === 'quiz') {
+    const optionsHtml = step.options.map((opt, i) => `
+      <button class="quiz-option" onclick="answerQuiz(${i}, ${opt.correct}, this)">${opt.text}</button>
+    `).join('');
+    content.innerHTML = `
+      <span class="lesson-type-badge type-quiz">🧩 QUIZ</span>
+      <h2 class="lesson-title">${step.title}</h2>
+      <div class="lesson-body"><p>${step.question}</p></div>
+      <div class="quiz-options">${optionsHtml}</div>
+      <div class="feedback-box" id="feedback-box"></div>
+    `;
+  }
+}
+
+function answerQuiz(idx, isCorrect, btn) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+
+  const options = document.querySelectorAll('.quiz-option');
+  options.forEach(o => o.disabled = true);
+
+  const step = currentLevel.steps[currentStep];
+  const feedback = document.getElementById('feedback-box');
+
+  if (isCorrect) {
+    btn.classList.add('correct');
+    currentLevelXP += 5;
+    correctAnswers++;
+    document.getElementById('lesson-xp-display').textContent = `⭐ XP nivel: ${currentLevelXP}`;
+    feedback.className = 'feedback-box show correct';
+    feedback.innerHTML = `✅ <strong>¡Correcto!</strong> ${step.explanation}`;
+  } else {
+    btn.classList.add('wrong');
+    options.forEach((o, i) => {
+      if (step.options[i].correct) o.classList.add('correct');
+    });
+    feedback.className = 'feedback-box show wrong';
+    feedback.innerHTML = `❌ <strong>Casi.</strong> ${step.explanation}`;
+  }
+
+  const nextBtn = document.getElementById('btn-next');
+  nextBtn.style.display = 'inline-block';
+  nextBtn.textContent = currentStep < currentLevel.steps.length - 1 ? 'Continuar →' : 'Finalizar nivel 🏆';
+}
+
+function nextStep() {
+  currentStep++;
+  if (currentStep >= currentLevel.steps.length) {
+    finishLevel();
+  } else {
+    renderStep();
+    window.scrollTo(0, 0);
+  }
+}
+
+function finishLevel() {
+  const earned = currentLevel.xp + currentLevelXP;
+  totalXP += earned;
+  completedLevels.add(currentLevel.id);
+  updateGlobalXP();
+
+  document.getElementById('complete-level-name').textContent = currentLevel.title;
+  document.getElementById('stat-xp').textContent = earned;
+  document.getElementById('stat-total').textContent = totalXP;
+  document.getElementById('stat-correct').textContent = correctAnswers;
+  showScreen('complete');
+  launchConfetti();
+}
+
+function updateGlobalXP() {
+  const maxXP = LEVELS.reduce((a, l) => a + l.xp + 10, 0);
+  const pct = Math.min((totalXP / 120) * 100, 100);
+  document.getElementById('global-xp').style.width = pct + '%';
+  const label = document.querySelector('.xp-bar-wrap .xp-label');
+  if (label) label.textContent = `PROGRESO TOTAL — ${totalXP} / 100+ XP`;
+}
+
+function launchConfetti() {
+  const colors = ['#7c3aed','#06b6d4','#f59e0b','#10b981','#a78bfa','#34d399'];
+  for (let i = 0; i < 60; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.cssText = `
+      left: ${Math.random()*100}vw;
+      width: ${6+Math.random()*8}px;
+      height: ${10+Math.random()*14}px;
+      background: ${colors[Math.floor(Math.random()*colors.length)]};
+      animation-duration: ${1.5+Math.random()*2}s;
+      animation-delay: ${Math.random()*.5}s;
+      transform: rotate(${Math.random()*360}deg);
+    `;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 4000);
+  }
+}
+
+// Init
+showScreen('intro');
+</script>
+</body>
+</html>
